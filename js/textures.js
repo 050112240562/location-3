@@ -523,8 +523,8 @@ export function createRiverWaterTextures() {
   return { map, bumpMap };
 }
 
-/** Vietnamese standard blue/white highway directional gantry sign */
-export function createHighwayRoadSignTexture() {
+/** Vietnamese/English highway directional gantry sign */
+export function createHighwayRoadSignTexture(lang = 'vi') {
   const w = 1024;
   const h = 320;
   const cvs = document.createElement('canvas');
@@ -545,26 +545,28 @@ export function createHighwayRoadSignTexture() {
   ctx.lineTo(w * 0.48, h - 36);
   ctx.stroke();
 
+  const isEn = lang === 'en';
+
   ctx.fillStyle = '#FCD34D';
   ctx.font = '800 32px "Be Vietnam Pro", system-ui, sans-serif';
   ctx.textAlign = 'left';
-  ctx.fillText('← VÙNG VỰA DỪA BẾN TRE', 48, 92);
+  ctx.fillText(isEn ? '← BEN TRE COCONUT HUBS' : '← VÙNG VỰA DỪA BẾN TRE', 48, 92);
 
   ctx.fillStyle = '#FFFFFF';
   ctx.font = '600 28px "Be Vietnam Pro", system-ui, sans-serif';
-  ctx.fillText('Châu Thành · Mỏ Cày (10–18 km)', 48, 148);
+  ctx.fillText(isEn ? 'Chau Thanh · Mo Cay (10–18 km)' : 'Châu Thành · Mỏ Cày (10–18 km)', 48, 148);
   ctx.fillStyle = '#BAE6FD';
   ctx.font = '700 24px "Be Vietnam Pro", system-ui, sans-serif';
-  ctx.fillText('QUỐC LỘ 60 · HƯỚNG NAM', 48, 245);
+  ctx.fillText(isEn ? 'HIGHWAY NH60 · SOUTHBOUND' : 'QUỐC LỘ 60 · HƯỚNG NAM', 48, 245);
 
   ctx.fillStyle = '#FFFFFF';
   ctx.font = '800 32px "Be Vietnam Pro", system-ui, sans-serif';
   ctx.textAlign = 'right';
-  ctx.fillText('CẦU RẠCH MIỄU · TP.HCM →', w - 48, 92);
+  ctx.fillText(isEn ? 'RACH MIEU BRIDGE · HCMC →' : 'CẦU RẠCH MIỄU · TP.HCM →', w - 48, 92);
 
   ctx.fillStyle = '#E0F2FE';
   ctx.font = '600 28px "Be Vietnam Pro", system-ui, sans-serif';
-  ctx.fillText('Cảng Cát Lái / Hiệp Phước (~80 km)', w - 48, 148);
+  ctx.fillText(isEn ? 'Cat Lai / Hiep Phuoc Ports (~80 km)' : 'Cảng Cát Lái / Hiệp Phước (~80 km)', w - 48, 148);
 
   ctx.fillStyle = '#15803D';
   ctx.fillRect(w - 430, 206, 382, 58);
@@ -574,7 +576,7 @@ export function createHighwayRoadSignTexture() {
   ctx.fillStyle = '#FFFFFF';
   ctx.font = '800 24px "Be Vietnam Pro", system-ui, sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('RẼ PHẢI: XƯỞNG MEKONG COCO', w - 239, 243);
+  ctx.fillText(isEn ? 'TURN RIGHT: MEKONG COCO PLANT' : 'RẼ PHẢI: XƯỞNG MEKONG COCO', w - 239, 243);
 
   const tex = new THREE.CanvasTexture(cvs);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -832,11 +834,12 @@ export function createRakedCocoChipsTexture(baseHex = '#9E5C25', highlightHex = 
 }
 
 /** QC Lab Production KPI & Batch Tracking Whiteboard */
-export function createWhiteboardTexture() {
+export function createWhiteboardTexture(lang = 'vi') {
   const w = 512, h = 256;
   const cvs = document.createElement('canvas');
   cvs.width = w; cvs.height = h;
   const ctx = cvs.getContext('2d');
+  const isEn = lang === 'en';
 
   ctx.fillStyle = '#F8FAFC';
   ctx.fillRect(0, 0, w, h);
@@ -848,7 +851,7 @@ export function createWhiteboardTexture() {
   ctx.fillRect(14, 14, w - 28, 38);
   ctx.fillStyle = '#FFFFFF';
   ctx.font = '800 18px "Be Vietnam Pro", sans-serif';
-  ctx.fillText('KẾ HOẠCH CA & KIỂM SOÁT CHẤT LƯỢNG (COA)', 28, 39);
+  ctx.fillText(isEn ? 'SHIFT PLAN & QUALITY CONTROL (COA)' : 'KẾ HOẠCH CA & KIỂM SOÁT CHẤT LƯỢNG (COA)', 28, 39);
 
   ctx.strokeStyle = '#CBD5E1';
   ctx.lineWidth = 2;
@@ -858,14 +861,14 @@ export function createWhiteboardTexture() {
 
   ctx.fillStyle = '#0F172A';
   ctx.font = '700 16px monospace';
-  ctx.fillText('LÔ #BT-12A | EC: 0.34 mS/cm | ẨM: 14.1% | ĐẠT', 26, 80);
-  ctx.fillText('LÔ #BT-12B | EC: 0.28 mS/cm | Ca-BUFF   | ĐẠT', 26, 118);
+  ctx.fillText(isEn ? 'LOT #BT-12A | EC: 0.34 mS/cm | MOIST: 14.1% | OK' : 'LÔ #BT-12A | EC: 0.34 mS/cm | ẨM: 14.1% | ĐẠT', 22, 80);
+  ctx.fillText(isEn ? 'LOT #BT-12B | EC: 0.28 mS/cm | Ca-BUFF     | OK' : 'LÔ #BT-12B | EC: 0.28 mS/cm | Ca-BUFF   | ĐẠT', 22, 118);
   ctx.fillStyle = '#0369A1';
-  ctx.fillText('BỂ NGÂM 1-2: 36H | HỒ HDPE: 142/150 m3', 26, 156);
+  ctx.fillText(isEn ? 'TANKS 1-2: 36H | HDPE POND: 142/150 m3' : 'BỂ NGÂM 1-2: 36H | HỒ HDPE: 142/150 m3', 22, 156);
   ctx.fillStyle = '#B45309';
-  ctx.fillText('XUẤT CONT 40HC #04: 22 TẤN -> CẢNG CÁT LÁI', 26, 194);
+  ctx.fillText(isEn ? 'EXPORT 40HC #04: 22 TONS -> CAT LAI PORT' : 'XUẤT CONT 40HC #04: 22 TẤN -> CẢNG CÁT LÁI', 22, 194);
   ctx.fillStyle = '#15803D';
-  ctx.fillText('PCCC & 5S XƯỞNG: AN TOÀN · 0 SỰ CỐ', 26, 230);
+  ctx.fillText(isEn ? 'PLANT 5S & FIRE SAFETY: SAFE · 0 INCIDENTS' : 'PCCC & 5S XƯỞNG: AN TOÀN · 0 SỰ CỐ', 22, 230);
 
   const tex = new THREE.CanvasTexture(cvs);
   tex.colorSpace = THREE.SRGBColorSpace;

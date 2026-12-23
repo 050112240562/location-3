@@ -11,6 +11,7 @@ import {
   createWovenBagTexture
 } from './textures.js';
 import { Z_SPLIT_3_4 } from './factory-shell.js';
+import { SIGN_TEXT_3D } from './i18n.js';
 
 /**
  * Mekong Coco Chips — Detailed Mechanical Equipment & Live Process Animations (v4)
@@ -327,22 +328,22 @@ export function buildDetailedMachinesAndFixtures(factoryRoot, zoneGroups, makeBa
     });
 
     // Small lot signage boards mounted on front posts of each bay
-    [
-      { x: -31.5, title: 'LÔ A · VỎ MỚI NHẬP' },
-      { x: -22.7, title: 'LÔ B · VỎ PHƠI KHÔ' },
-      { x: -13.7, title: 'LÔ C · CHỜ CẤP CẮT' }
-    ].forEach(({ x, title }) => {
+    const bunkerLotMats = [];
+    [-31.5, -22.7, -13.7].forEach((x, idx) => {
       const signTex = makeBannerTexture({
         width: 512, height: 128, bg: '#1E293B', border: '#F59E0B',
-        title, titleColor: '#FDE68A', titleSize: 38
+        title: SIGN_TEXT_3D.vi.bunkerLots[idx], titleColor: '#FDE68A', titleSize: 38
       });
+      const lotMat = new THREE.MeshBasicMaterial({ map: signTex });
       const plate = new THREE.Mesh(
         new THREE.BoxGeometry(2.6, 0.62, 0.08),
-        new THREE.MeshBasicMaterial({ map: signTex })
+        lotMat
       );
       plate.position.set(x, 2.65, -21.7);
       g1.add(plate);
+      bunkerLotMats.push({ mat: lotMat, idx });
     });
+    factoryRoot.userData.bunkerLotMats = bunkerLotMats;
 
     // 2. Organic Sculpted Bulk Coconut Husk Heaps (Natural talus-angle slopes — ZERO round meatballs!)
     function createSculptedHuskHeap({
@@ -1404,15 +1405,17 @@ export function buildDetailedMachinesAndFixtures(factoryRoot, zoneGroups, makeBa
     {
       const hygTex = makeBannerTexture({
         width: 512, height: 160, bg: '#0F172A', border: '#10B981',
-        title: '48,5°C  |  RH: 32%', subtitle: 'HIỆU ỨNG NHÀ KÍNH PE UV · ẨM CHIPS: 22%',
+        title: SIGN_TEXT_3D.vi.hygTitle, subtitle: SIGN_TEXT_3D.vi.hygSub,
         titleColor: '#4ADE80', subColor: '#FDE68A', titleSize: 44, subSize: 20
       });
+      const hygMat = new THREE.MeshBasicMaterial({ map: hygTex });
       const hygBoard = new THREE.Mesh(
         new THREE.BoxGeometry(3.2, 1.0, 0.12),
-        new THREE.MeshBasicMaterial({ map: hygTex })
+        hygMat
       );
       hygBoard.position.set(17.2, 4.4, Z_SPLIT_3_4 + 2.4);
       g4.add(hygBoard);
+      factoryRoot.userData.hygMat = hygMat;
     }
   }
 
@@ -1734,12 +1737,14 @@ export function buildDetailedMachinesAndFixtures(factoryRoot, zoneGroups, makeBa
     g6.add(cctvWallScreen);
 
     // Production KPI & Batch COA Whiteboard on East/North Lab Wall
+    const wbMat = new THREE.MeshBasicMaterial({ map: createWhiteboardTexture('vi') });
     const wbMesh = new THREE.Mesh(
       new THREE.BoxGeometry(2.8, 1.35, 0.08),
-      new THREE.MeshBasicMaterial({ map: createWhiteboardTexture() })
+      wbMat
     );
     wbMesh.position.set(-4.8, 2.35, -2.2);
     g6.add(wbMesh);
+    factoryRoot.userData.wbMat = wbMat;
 
     // Lab Glass Beakers with EC/pH test solutions & Sample Trays on Bench
     const beakerMat = new THREE.MeshPhysicalMaterial({ color: 0x38BDF8, roughness: 0.1, transparent: true, opacity: 0.65 });
@@ -1818,14 +1823,15 @@ export function buildDetailedMachinesAndFixtures(factoryRoot, zoneGroups, makeBa
       height: 256,
       bg: '#1B4332',
       border: '#F59E0B',
-      title: 'MEKONG COCO CHIPS · 40HC EXPORT',
-      subtitle: 'WASHED LOW EC COCO CHIPS · QL60 → CẢNG TP.HCM (~80 KM)',
+      title: SIGN_TEXT_3D.vi.contTitle,
+      subtitle: SIGN_TEXT_3D.vi.contSub,
       titleSize: 42,
       subSize: 23
     });
 
     const contShellMat = new THREE.MeshStandardMaterial({ color: 0x1B4332, roughness: 0.48, metalness: 0.28, envMapIntensity: 0.8 });
     const contSideMat  = new THREE.MeshStandardMaterial({ map: contTex, roughness: 0.48, envMapIntensity: 0.7 });
+    factoryRoot.userData.contSideMat = contSideMat;
 
     const chassis = new THREE.Mesh(new THREE.BoxGeometry(13.2, 0.38, 2.55), steelMat);
     chassis.position.set(-21.2, 0.80, 0);
@@ -2112,10 +2118,50 @@ export function buildDetailedMachinesAndFixtures(factoryRoot, zoneGroups, makeBa
     }
   }
 
+  function setLanguage(lang) {
+    const t = SIGN_TEXT_3D[lang] || SIGN_TEXT_3D.vi;
+    if (factoryRoot.userData.bunkerLotMats) {
+      factoryRoot.userData.bunkerLotMats.forEach(({ mat, idx }) => {
+        if (mat.map) mat.map.dispose();
+        mat.map = makeBannerTexture({
+          width: 512, height: 128, bg: '#1E293B', border: '#F59E0B',
+          title: t.bunkerLots[idx], titleColor: '#FDE68A', titleSize: 38
+        });
+        mat.needsUpdate = true;
+      });
+    }
+    if (factoryRoot.userData.hygMat) {
+      const m = factoryRoot.userData.hygMat;
+      if (m.map) m.map.dispose();
+      m.map = makeBannerTexture({
+        width: 512, height: 160, bg: '#0F172A', border: '#10B981',
+        title: t.hygTitle, subtitle: t.hygSub,
+        titleColor: '#4ADE80', subColor: '#FDE68A', titleSize: 44, subSize: 20
+      });
+      m.needsUpdate = true;
+    }
+    if (factoryRoot.userData.wbMat) {
+      const m = factoryRoot.userData.wbMat;
+      if (m.map) m.map.dispose();
+      m.map = createWhiteboardTexture(lang);
+      m.needsUpdate = true;
+    }
+    if (factoryRoot.userData.contSideMat) {
+      const m = factoryRoot.userData.contSideMat;
+      if (m.map) m.map.dispose();
+      m.map = makeBannerTexture({
+        width: 1024, height: 256, bg: '#1B4332', border: '#F59E0B',
+        title: t.contTitle, subtitle: t.contSub, titleSize: 42, subSize: 23
+      });
+      m.needsUpdate = true;
+    }
+  }
+
   return {
     machinePickables,
     machineHighlightGroup,
     showMachineHighlightRings,
-    updateMachines
+    updateMachines,
+    setLanguage
   };
 }

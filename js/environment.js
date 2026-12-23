@@ -956,17 +956,19 @@ export function buildMekongEnvironment(scene) {
       gantryGroup.add(truss);
 
       const signTex = createHighwayRoadSignTexture();
+      const gantryFaceMat = new THREE.MeshStandardMaterial({ map: signTex, roughness: 0.35 });
       const signBoard = new THREE.Mesh(
         new THREE.BoxGeometry(12.2, 3.5, 0.16),
         [
           poleMat, poleMat, poleMat, poleMat,
-          new THREE.MeshStandardMaterial({ map: signTex, roughness: 0.35 }),
-          new THREE.MeshStandardMaterial({ map: signTex, roughness: 0.35 })
+          gantryFaceMat,
+          gantryFaceMat
         ]
       );
       signBoard.position.set(0, 7.4, 0.12);
       signBoard.castShadow = true;
       gantryGroup.add(signBoard);
+      landscapeGroup.userData.gantryFaceMat = gantryFaceMat;
     }
 
     // Concrete Feeder Road into Expanded Factory Gate (X: -75.6 .. -36.0)
@@ -1663,5 +1665,14 @@ export function buildMekongEnvironment(scene) {
     boundaryMat.color.setRGB(0.98 * p + 0.02, 0.44 * p, 0.09 * p);
   }
 
-  return { landscapeGroup, redBoundaryGroup, update };
+  function setLanguage(lang) {
+    const mat = landscapeGroup.userData.gantryFaceMat;
+    if (mat) {
+      if (mat.map) mat.map.dispose();
+      mat.map = createHighwayRoadSignTexture(lang);
+      mat.needsUpdate = true;
+    }
+  }
+
+  return { landscapeGroup, redBoundaryGroup, update, setLanguage };
 }

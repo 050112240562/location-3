@@ -5,6 +5,7 @@ import {
   createFactoryWallTexture,
   createIndustrialEpoxyFloorTexture
 } from './textures.js';
+import { SIGN_TEXT_3D } from './i18n.js';
 
 /**
  * Mekong Coco Chips — Expanded Architectural Factory Shell (v4)
@@ -506,17 +507,18 @@ export function buildFactoryShell(scene, makeBannerTexture) {
       height: 280,
       bg: '#122E22',
       border: '#F59E0B',
-      title: 'MEKONG COCO CHIPS — XƯỞNG BẾN TRE',
-      subtitle: 'COCO CHIPS SẠCH EC · QUY MÔ 1.500 M² (50m × 30m) · CHÂU THÀNH, BẾN TRE',
+      title: SIGN_TEXT_3D.vi.gateTitle,
+      subtitle: SIGN_TEXT_3D.vi.gateSub,
       titleSize: 58,
       subSize: 27
     });
+    const gateFaceMat = new THREE.MeshBasicMaterial({ map: gateTex });
 
     const signBox = new THREE.Mesh(
       new THREE.BoxGeometry(0.42, 2.75, 25.4),
       [
-        new THREE.MeshBasicMaterial({ map: gateTex }),
-        new THREE.MeshBasicMaterial({ map: gateTex }),
+        gateFaceMat,
+        gateFaceMat,
         new THREE.MeshStandardMaterial({ color: 0xD97706 }),
         new THREE.MeshStandardMaterial({ color: 0xD97706 }),
         new THREE.MeshStandardMaterial({ color: 0xD97706 }),
@@ -526,6 +528,7 @@ export function buildFactoryShell(scene, makeBannerTexture) {
     signBox.position.set(-36.2, 8.55, -5.2);
     signBox.castShadow = true;
     factoryRoot.add(signBox);
+    factoryRoot.userData.gateFaceMat = gateFaceMat;
   }
 
   // =========================================================================
@@ -747,21 +750,23 @@ export function buildFactoryShell(scene, makeBannerTexture) {
   const stepBoardsGroup = new THREE.Group();
   stepBoardsGroup.visible = false;
   factoryRoot.add(stepBoardsGroup);
+  const stepBoardEntries = [];
   {
     const stepBoardSpecs = [
-      { id: 1, title: 'BƯỚC 1 · KHO VỎ DỪA KHÔ', sub: '300 m² · Trữ đệm 45–50 tấn', bg: '#78350F', border: '#F59E0B', pos: [-18.2, 3.35, -21.5], rotY: 0 },
-      { id: 2, title: 'BƯỚC 2 · CẮT – SÀNG – SẤY', sub: '250 m² · 68% Chips · 22% Mụn/xơ', bg: '#78350F', border: '#F59E0B', pos: [16.5, 3.45, -21.5], rotY: 0 },
-      { id: 3, title: 'BƯỚC 3 · NGÂM XẢ HẠ EC < 0,5', sub: '180 m² · 4 Bể 105,6m³ & Hồ 150m³', bg: '#0C4A6E', border: '#38BDF8', pos: [11.2, 3.15, -7.85], rotY: 0 },
-      { id: 4, title: 'BƯỚC 4 · PHƠI NHÀ KÍNH PE UV', sub: '350 m² · 6 Giàn cào nắng tự nhiên', bg: '#064E3B', border: '#34D399', pos: [17.5, 3.15, 21.7], rotY: Math.PI },
-      { id: 5, title: 'BƯỚC 5 · ÉP KHỐI 5KG & KHO SẠCH', sub: '240 m² · Ép 150 tấn · ISPM 15', bg: '#064E3B', border: '#34D399', pos: [-18.5, 3.35, 21.5], rotY: Math.PI },
-      { id: 6, title: 'BƯỚC 6 · QC LAB & 8 CCTV', sub: '60 m² · Đo EC/pH Hanna & COA', bg: '#1E293B', border: '#94A3B8', pos: [-7.25, 3.85, 6.82], rotY: 0 },
-      { id: 7, title: 'BƯỚC 7 · ĐÓNG CONT 40HC XUẤT CẢNG', sub: '120 m² · Xe nâng điện 1,5T · QL60', bg: '#1E293B', border: '#FACC15', pos: [-24.5, 3.35, -3.52], rotY: 0 }
+      { id: 1, bg: '#78350F', border: '#F59E0B', pos: [-18.2, 3.35, -21.5], rotY: 0 },
+      { id: 2, bg: '#78350F', border: '#F59E0B', pos: [16.5, 3.45, -21.5], rotY: 0 },
+      { id: 3, bg: '#0C4A6E', border: '#38BDF8', pos: [11.2, 3.15, -7.85], rotY: 0 },
+      { id: 4, bg: '#064E3B', border: '#34D399', pos: [17.5, 3.15, 21.7], rotY: Math.PI },
+      { id: 5, bg: '#064E3B', border: '#34D399', pos: [-18.5, 3.35, 21.5], rotY: Math.PI },
+      { id: 6, bg: '#1E293B', border: '#94A3B8', pos: [-7.25, 3.85, 6.82], rotY: 0 },
+      { id: 7, bg: '#1E293B', border: '#FACC15', pos: [-24.5, 3.35, -3.52], rotY: 0 }
     ];
 
-    stepBoardSpecs.forEach((b) => {
+    stepBoardSpecs.forEach((b, idx) => {
+      const copy = SIGN_TEXT_3D.vi.stepBoards[idx];
       const tex = makeBannerTexture({
         width: 768, height: 168, bg: b.bg, border: b.border,
-        title: b.title, subtitle: b.sub, titleSize: 38, subSize: 23
+        title: copy.title, subtitle: copy.sub, titleSize: 38, subSize: 23
       });
       const matFace = new THREE.MeshBasicMaterial({ map: tex });
       const matSide = new THREE.MeshStandardMaterial({ color: 0x1E293B, roughness: 0.5 });
@@ -773,6 +778,7 @@ export function buildFactoryShell(scene, makeBannerTexture) {
       board.rotation.y = b.rotY;
       board.castShadow = false;
       stepBoardsGroup.add(board);
+      stepBoardEntries.push({ matFace, bg: b.bg, border: b.border, idx });
     });
   }
 
@@ -895,6 +901,28 @@ export function buildFactoryShell(scene, makeBannerTexture) {
     }
   }
 
+  function setLanguage(lang) {
+    const t = SIGN_TEXT_3D[lang] || SIGN_TEXT_3D.vi;
+    const gateMat = factoryRoot.userData.gateFaceMat;
+    if (gateMat) {
+      if (gateMat.map) gateMat.map.dispose();
+      gateMat.map = makeBannerTexture({
+        width: 1600, height: 280, bg: '#122E22', border: '#F59E0B',
+        title: t.gateTitle, subtitle: t.gateSub, titleSize: 58, subSize: 27
+      });
+      gateMat.needsUpdate = true;
+    }
+    stepBoardEntries.forEach(({ matFace, bg, border, idx }) => {
+      const copy = t.stepBoards[idx];
+      if (matFace.map) matFace.map.dispose();
+      matFace.map = makeBannerTexture({
+        width: 768, height: 168, bg, border,
+        title: copy.title, subtitle: copy.sub, titleSize: 38, subSize: 23
+      });
+      matFace.needsUpdate = true;
+    });
+  }
+
   return {
     factoryRoot,
     level1FactoryHitbox,
@@ -904,6 +932,7 @@ export function buildFactoryShell(scene, makeBannerTexture) {
     zoneFloorMeshes,
     zoneOutlineMeshes,
     uFlowGroup,
-    updateShell
+    updateShell,
+    setLanguage
   };
 }
