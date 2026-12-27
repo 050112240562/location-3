@@ -412,17 +412,17 @@ export const MACHINERY_EN = {
   },
   'eq-5': {
     name: '500 kg/h Biomass Rotary Drum Dryer System (SUNSAY)',
-    zoneName: 'Zone 2 · East Fire-Isolated Corner',
+    zoneName: 'Zone 4 → Zone 5 · Dry–Clean Zone (After PE Dome)',
     parts: [
-      'Biomass Coir Furnace',
+      'Biomass Coir Furnace (Post-PE Infeed)',
       '75–85°C Rotary Drum (500 kg/h)',
       'Support Ring & Drive Rollers',
-      'Cyclone & Spark-Arrestor Stack'
+      '14–17% Outfeed to M6 & Spark-Arrestor Stack'
     ],
     specs: [
-      'Largest single machine (340M VND — 24.5% of equipment CAPEX): complete rotary drum, biomass furnace, exhaust fan, cyclone & electrical panel.',
-      'Burns 133 tons/yr of internal waste coir fiber at 75–85°C for 25–30 min, finishing moisture uniformly at 14–17%.',
-      'Thermal sterilization eliminates nematodes & mold for export Phytosanitary compliance; water-curtain spark arrestor meets fire code.'
+      'Positioned sequentially right after the 350 m² PE Solar Dome (Dry–Clean Zone, fully isolated from Zone 1 raw husks) feeding straight into M6 Hydraulic Press.',
+      'Complete 500 kg/h rotary drum, biomass furnace (burning 133 t/yr internal coir byproducts), hot-air blower, cyclone & control panel (340M VND — 24.5% of equipment).',
+      'Dries at 75–85°C for 25–30 min to uniform 14–17% MC & thermally sterilizes nematodes/mold; water-curtain spark arrestor complies with fire code.'
     ]
   },
   'eq-6': {

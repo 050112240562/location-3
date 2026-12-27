@@ -121,22 +121,22 @@ export const MACHINERY_LIST = [
     code: 'M5',
     name: 'Hệ thống máy sấy thùng quay đốt sinh khối 500 kg/giờ (SUNSAY)',
     cost: 340,
-    zoneId: 2,
-    zoneName: 'Khu 2 · Góc Đông tách biệt nguồn cháy',
-    target: { x: 30.0, y: 2.5, z: -16.8 },
-    camPos: { x: 20.5, y: 10.6, z: -5.4 },
-    pinPos: { x: 30.0, y: 5.8, z: -16.8 },
+    zoneId: 4,
+    zoneName: 'Khu 4 → Khu 5 · Vùng Khô – Sạch (Sau Nhà vòm PE)',
+    target: { x: 4.6, y: 2.5, z: 15.0 },
+    camPos: { x: -4.8, y: 10.2, z: 26.2 },
+    pinPos: { x: 4.6, y: 5.8, z: 15.0 },
     ringRadius: 5.2,
     parts: [
-      { label: 'Lò đốt sinh khối (xơ dừa)', pos: [25.6, 2.8, -16.8] },
-      { label: 'Trống quay sấy 500 kg/h (75–85°C)', pos: [31.2, 3.5, -16.8] },
-      { label: 'Vành đỡ & Con lăn truyền động', pos: [30.2, 1.3, -15.2] },
-      { label: 'Cyclone thu bụi & dập tàn lửa', pos: [34.4, 5.8, -19.2] }
+      { label: 'Lò đốt sinh khối (nhận chip sau phơi PE)', pos: [9.0, 2.8, 15.0] },
+      { label: 'Trống quay sấy 500 kg/h (75–85°C)', pos: [3.3, 3.5, 15.0] },
+      { label: 'Vành đỡ & Con lăn truyền động', pos: [4.2, 1.3, 16.6] },
+      { label: 'Đầu xả 14–17% sang Máy ép M6 & Ống khói', pos: [0.2, 5.8, 17.2] }
     ],
     specs: [
-      'Hạng mục máy giá trị lớn nhất (340 triệu — 24,5% CAPEX máy móc): trọn bộ trống quay, lò đốt sinh khối, quạt hút nhiệt, cyclone & tủ điện.',
-      'Tận dụng 133 tấn phụ phẩm mụn/xơ nội bộ làm nhiên liệu đốt, sấy 75–85°C trong 25–30 phút đưa độ ẩm về đồng đều 14–17%.',
-      'Tiệt trùng nhiệt diệt bào tử nấm & tuyến trùng chuẩn Phytosanitary; lắp bộ dập tàn lửa màng nước tại ống khói đạt quy định PCCC.'
+      'Đặt nối tiếp ngay sau Nhà vòm phơi PE 350 m² (Vùng Khô – Sạch kiểm dịch, cách ly hoàn toàn kho vỏ khô Khu 1) dẫn thẳng sang máy ép M6.',
+      'Trọn bộ trống quay 500 kg/h, lò đốt sinh khối (tận dụng 133 tấn phụ phẩm/năm), quạt hút nhiệt, cyclone & tủ điện (340 triệu — 24,5% gói máy).',
+      'Sấy 75–85°C trong 25–30 phút chốt ẩm 14–17% & tiệt trùng nhiệt chuẩn Phytosanitary; lắp bộ dập tàn lửa màng nước tại ống khói.'
     ]
   },
   {
@@ -947,122 +947,32 @@ export function buildDetailedMachinesAndFixtures(factoryRoot, zoneGroups, makeBa
     }
     registerMachineHitbox('eq-8', 13.8, 3.4, -19.6, 3.4, 6.6, 3.4);
 
-    // --- M5: Biomass Rotary Dryer (Firebox Glow + Riding Rings + Rising Steam Puffs) at x = 30.0, z = -16.8 ---
+    // --- M2 (Unit 2): Secondary B600 Transfer Conveyor from M3 Trommel Screen straight South to Zone 3 EC Tanks ---
     {
-      const dryer = new THREE.Group();
-      dryer.position.set(30.0, 0.17, -16.8);
-      g2.add(dryer);
+      const conv2 = new THREE.Group();
+      conv2.position.set(27.0, 0.17, -12.6);
+      g2.add(conv2);
 
-      // Refractory Brick Biomass Furnace (West end)
-      const furnaceBody = new THREE.Mesh(
-        new THREE.BoxGeometry(3.2, 2.8, 3.0),
-        new THREE.MeshStandardMaterial({ color: 0x9A3412, roughness: 0.82 })
-      );
-      furnaceBody.position.set(-4.4, 1.45, 0);
-      furnaceBody.castShadow = true;
-      dryer.add(furnaceBody);
+      // Horizontal intake hopper from M3 discharge (x=23.2..27.0)
+      const crossChute = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.45, 1.25), steelMat);
+      crossChute.position.set(-1.6, 1.65, -2.0);
+      crossChute.castShadow = true;
+      conv2.add(crossChute);
 
-      // Side Waste-Coir Fuel Hopper
-      const fuelHopper = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.6, 1.5), steelMat);
-      fuelHopper.position.set(-4.4, 1.2, 2.0);
-      dryer.add(fuelHopper);
+      // South-bound B600 troughed conveyor feeding Zone 3 EC soaking tanks
+      const belt2 = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.22, 7.6), darkIronMat);
+      belt2.position.set(0, 1.72, 1.4);
+      belt2.castShadow = true;
+      conv2.add(belt2);
 
-      // Glowing Firebox Grate + Flickering Orange Combustion PointLight!
-      anim.fireCoreMat = new THREE.MeshBasicMaterial({ color: 0xFF6B00 });
-      const fireWindow = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.72, 0.16), anim.fireCoreMat);
-      fireWindow.position.set(-4.4, 1.15, 1.52);
-      dryer.add(fireWindow);
+      const chipStream2 = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.18, 7.2), cocoChipsMat);
+      chipStream2.position.set(0, 1.88, 1.4);
+      conv2.add(chipStream2);
 
-      const fireLight = new THREE.PointLight(0xFF7B00, 3.5, 9.0);
-      fireLight.position.set(-4.4, 1.4, 2.1);
-      dryer.add(fireLight);
-      anim.fireLight = fireLight;
-
-      // Transition Hot-Air Duct
-      const transDuct = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.15, 1.4, 16), darkIronMat);
-      transDuct.rotation.z = Math.PI / 2;
-      transDuct.position.set(-2.4, 2.1, 0);
-      dryer.add(transDuct);
-
-      // Heavy Steel Base & 4 Trunnion Rollers supporting the Rotary Drum
-      [-0.6, 3.2].forEach((rx) => {
-        const pier = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.0, 3.2), darkIronMat);
-        pier.position.set(rx, 0.5, 0);
-        pier.castShadow = true;
-        dryer.add(pier);
-        [-1.05, 1.05].forEach((rz) => {
-          const trunnion = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.45, 14), safetyYel);
-          trunnion.rotation.z = Math.PI / 2;
-          trunnion.position.set(rx, 1.05, rz);
-          dryer.add(trunnion);
-        });
-      });
-
-      // Large Insulated Rotating Steel Drum with 2 Machined Riding Rings & Girth Gear
-      const drumGrp = new THREE.Group();
-      drumGrp.position.set(1.3, 2.45, 0);
-      dryer.add(drumGrp);
-
-      const mainShell = new THREE.Mesh(
-        new THREE.CylinderGeometry(1.42, 1.42, 6.2, 24),
-        new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.68, roughness: 0.32, envMapIntensity: 1.0 })
-      );
-      mainShell.rotation.z = Math.PI / 2;
-      mainShell.castShadow = true;
-      drumGrp.add(mainShell);
-
-      // 2 Machined Steel Riding Rings + Central Girth Gear Teeth
-      [-1.9, 1.9].forEach((tx) => {
-        const tire = new THREE.Mesh(new THREE.CylinderGeometry(1.56, 1.56, 0.32, 24), inoxMat);
-        tire.rotation.z = Math.PI / 2;
-        tire.position.x = tx;
-        drumGrp.add(tire);
-      });
-      const girthGear = new THREE.Mesh(new THREE.CylinderGeometry(1.62, 1.62, 0.38, 18), safetyYel);
-      girthGear.rotation.z = Math.PI / 2;
-      drumGrp.add(girthGear);
-      anim.dryerDrum = drumGrp;
-
-      // Discharge Hood & Tall Exhaust Stack with Rising White Steam Puffs!
-      const outBox = new THREE.Mesh(new THREE.BoxGeometry(1.4, 3.4, 2.8), steelMat);
-      outBox.position.set(4.6, 1.85, 0);
-      outBox.castShadow = true;
-      dryer.add(outBox);
-
-      const chimney = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.44, 7.2, 14), inoxMat);
-      chimney.position.set(4.4, 4.8, -2.2);
-      chimney.castShadow = true;
-      dryer.add(chimney);
-
-      const puffMat = new THREE.MeshStandardMaterial({ color: 0xF8FAFC, roughness: 1.0, transparent: true, opacity: 0.55 });
-      for (let p = 0; p < 10; p++) {
-        const puff = new THREE.Mesh(new THREE.SphereGeometry(0.36, 8, 6), puffMat.clone());
-        dryer.add(puff);
-        anim.steamPuffs.push({ mesh: puff, phase: p / 10, baseX: 4.4, baseY: 8.4, baseZ: -2.2 });
-      }
-    }
-    registerMachineHitbox('eq-5', 30.0, 2.8, -16.8, 11.2, 5.8, 5.0);
-
-    // Biomass Coir-Dust Fuel Bunker & Staged Fuel Sacks beside M5 Furnace (zero external fuel cost!)
-    {
-      const fuelBin = new THREE.Group();
-      fuelBin.position.set(25.8, 0.17, -11.4);
-      g2.add(fuelBin);
-      const binWall = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.0, 2.0), new THREE.MeshStandardMaterial({ color: 0x7A5638, roughness: 0.9 }));
-      binWall.position.y = 0.5;
-      binWall.castShadow = true;
-      fuelBin.add(binWall);
-      const fuelTop = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.25, 1.75), new THREE.MeshStandardMaterial({ color: 0x5C3317, roughness: 0.97 }));
-      fuelTop.position.y = 1.02;
-      fuelBin.add(fuelTop);
-
-      // 4 Filled Coir-Fuel Sacks leaning beside the bunker
-      const sackMat = new THREE.MeshStandardMaterial({ color: 0xD6CFC2, roughness: 0.88 });
-      [[-2.1, -0.3], [-2.1, 0.5], [-2.8, 0.1], [2.2, 0.0]].forEach(([sx, sz]) => {
-        const s = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 0.82, 8), sackMat);
-        s.position.set(sx, 0.42, sz);
-        s.castShadow = true;
-        fuelBin.add(s);
+      [-1.4, 1.8, 4.6].forEach((lz) => {
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(1.25, 1.65, 0.18), steelMat);
+        leg.position.set(0, 0.82, lz);
+        conv2.add(leg);
       });
     }
   }
@@ -1326,22 +1236,22 @@ export function buildDetailedMachinesAndFixtures(factoryRoot, zoneGroups, makeBa
     for (let row = 0; row < 3; row++) {
       const rz = Z_SPLIT_3_4 + 3.8 + row * 5.8;
       for (let col = 0; col < 2; col++) {
-        const cx = 8.4 + col * 17.6;
+        const cx = 17.2 + col * 12.2;
 
-        // Galvanized Steel Raised Drying Bed Frame & Mesh Tray
-        const tray = new THREE.Mesh(new THREE.BoxGeometry(14.8, 0.20, 4.0), trayEdgeMat);
+        // Galvanized Steel Raised Drying Bed Frame & Mesh Tray (East side x = 11.5..34.8 under PE Dome)
+        const tray = new THREE.Mesh(new THREE.BoxGeometry(10.4, 0.20, 4.0), trayEdgeMat);
         tray.position.set(cx, 0.84, rz);
         tray.castShadow = true;
         tray.receiveShadow = true;
         g4.add(tray);
 
         // Sculpted Wavy/Raked Coco Chips Drying Layer (parallel solar-raking ridges!)
-        const bedGeo = new THREE.PlaneGeometry(14.2, 3.6, 20, 10);
+        const bedGeo = new THREE.PlaneGeometry(9.8, 3.6, 16, 10);
         bedGeo.rotateX(-Math.PI / 2);
         const bPos = bedGeo.attributes.position;
         for (let i = 0; i < bPos.count; i++) {
           const lx = bPos.getX(i), lz = bPos.getZ(i);
-          const edgeMask = Math.max(0, 1 - Math.pow(Math.abs(lx) / 7.1, 8)) *
+          const edgeMask = Math.max(0, 1 - Math.pow(Math.abs(lx) / 4.9, 8)) *
                            Math.max(0, 1 - Math.pow(Math.abs(lz) / 1.8, 6));
           const furrow = Math.sin(lz * 5.8 + row) * 0.08 + Math.cos(lx * 1.1 + col * 2) * 0.05;
           bPos.setY(i, Math.max(0.02, (0.24 + furrow) * edgeMask));
@@ -1354,7 +1264,7 @@ export function buildDetailedMachinesAndFixtures(factoryRoot, zoneGroups, makeBa
         g4.add(chipsBed);
 
         // Galvanized Table Support Legs
-        [-6.8, 0, 6.8].forEach((lx) => {
+        [-4.6, 0, 4.6].forEach((lx) => {
           [-1.75, 1.75].forEach((lz) => {
             const leg = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.72, 0.12), frameMat);
             leg.position.set(cx + lx, 0.45, rz + lz);
@@ -1363,9 +1273,9 @@ export function buildDetailedMachinesAndFixtures(factoryRoot, zoneGroups, makeBa
         });
       }
 
-      // Wooden Chip-Turning Rakes leaning against the West end of each drying row!
+      // Wooden Chip-Turning Rakes leaning against the West end of each solar drying row!
       const rakeGrp = new THREE.Group();
-      rakeGrp.position.set(0.8, 0.17, rz - 1.5);
+      rakeGrp.position.set(11.6, 0.17, rz - 1.5);
       rakeGrp.rotation.z = -0.28;
       const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.9, 6), woodHandleMat);
       handle.position.y = 0.95;
@@ -1376,10 +1286,128 @@ export function buildDetailedMachinesAndFixtures(factoryRoot, zoneGroups, makeBa
       g4.add(rakeGrp);
     }
 
-    // 2 Wheeled Chip Transfer Trolleys in the center aisle carrying golden sun-dried chips toward Zone 5!
+    // --- M5: Biomass Rotary Dryer (SUNSAY 500 kg/h) in Dry–Clean Zone (x = 4.6, z = 15.0, East→West flow straight into M6!) ---
+    {
+      const dryer = new THREE.Group();
+      dryer.position.set(4.6, 0.17, 15.0);
+      dryer.rotation.y = Math.PI; // East furnace receives sun-dried chips -> West discharge feeds M6 Press!
+      g4.add(dryer);
+
+      // Refractory Brick Biomass Furnace (East end in world coords: x ≈ 9.0)
+      const furnaceBody = new THREE.Mesh(
+        new THREE.BoxGeometry(3.2, 2.8, 3.0),
+        new THREE.MeshStandardMaterial({ color: 0x9A3412, roughness: 0.82 })
+      );
+      furnaceBody.position.set(-4.4, 1.45, 0);
+      furnaceBody.castShadow = true;
+      dryer.add(furnaceBody);
+
+      // Side Waste-Coir Fuel Hopper
+      const fuelHopper = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.6, 1.5), steelMat);
+      fuelHopper.position.set(-4.4, 1.2, 2.0);
+      dryer.add(fuelHopper);
+
+      // Glowing Firebox Grate + Flickering Orange Combustion PointLight!
+      anim.fireCoreMat = new THREE.MeshBasicMaterial({ color: 0xFF6B00 });
+      const fireWindow = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.72, 0.16), anim.fireCoreMat);
+      fireWindow.position.set(-4.4, 1.15, 1.52);
+      dryer.add(fireWindow);
+
+      const fireLight = new THREE.PointLight(0xFF7B00, 3.5, 9.0);
+      fireLight.position.set(-4.4, 1.4, 2.1);
+      dryer.add(fireLight);
+      anim.fireLight = fireLight;
+
+      // Transition Hot-Air Duct
+      const transDuct = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.15, 1.4, 16), darkIronMat);
+      transDuct.rotation.z = Math.PI / 2;
+      transDuct.position.set(-2.4, 2.1, 0);
+      dryer.add(transDuct);
+
+      // Heavy Steel Base & 4 Trunnion Rollers supporting the Rotary Drum
+      [-0.6, 3.2].forEach((rx) => {
+        const pier = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.0, 3.2), darkIronMat);
+        pier.position.set(rx, 0.5, 0);
+        pier.castShadow = true;
+        dryer.add(pier);
+        [-1.05, 1.05].forEach((rz) => {
+          const trunnion = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.45, 14), safetyYel);
+          trunnion.rotation.z = Math.PI / 2;
+          trunnion.position.set(rx, 1.05, rz);
+          dryer.add(trunnion);
+        });
+      });
+
+      // Large Insulated Rotating Steel Drum with 2 Machined Riding Rings & Girth Gear
+      const drumGrp = new THREE.Group();
+      drumGrp.position.set(1.3, 2.45, 0);
+      dryer.add(drumGrp);
+
+      const mainShell = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.42, 1.42, 6.2, 24),
+        new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.68, roughness: 0.32, envMapIntensity: 1.0 })
+      );
+      mainShell.rotation.z = Math.PI / 2;
+      mainShell.castShadow = true;
+      drumGrp.add(mainShell);
+
+      [-1.9, 1.9].forEach((tx) => {
+        const tire = new THREE.Mesh(new THREE.CylinderGeometry(1.56, 1.56, 0.32, 24), inoxMat);
+        tire.rotation.z = Math.PI / 2;
+        tire.position.x = tx;
+        drumGrp.add(tire);
+      });
+      const girthGear = new THREE.Mesh(new THREE.CylinderGeometry(1.62, 1.62, 0.38, 18), safetyYel);
+      girthGear.rotation.z = Math.PI / 2;
+      drumGrp.add(girthGear);
+      anim.dryerDrum = drumGrp;
+
+      // Discharge Hood (West end x ≈ 0.0 -> feeds M6 Press at x = -6.2) & Tall Spark-Arrestor Exhaust Stack
+      const outBox = new THREE.Mesh(new THREE.BoxGeometry(1.4, 3.4, 2.8), steelMat);
+      outBox.position.set(4.6, 1.85, 0);
+      outBox.castShadow = true;
+      dryer.add(outBox);
+
+      const chimney = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.44, 7.2, 14), inoxMat);
+      chimney.position.set(4.4, 4.8, -2.2);
+      chimney.castShadow = true;
+      dryer.add(chimney);
+
+      const puffMat = new THREE.MeshStandardMaterial({ color: 0xF8FAFC, roughness: 1.0, transparent: true, opacity: 0.55 });
+      for (let p = 0; p < 10; p++) {
+        const puff = new THREE.Mesh(new THREE.SphereGeometry(0.36, 8, 6), puffMat.clone());
+        dryer.add(puff);
+        anim.steamPuffs.push({ mesh: puff, phase: p / 10, baseX: 4.4, baseY: 8.4, baseZ: -2.2 });
+      }
+    }
+    registerMachineHitbox('eq-5', 4.6, 2.8, 15.0, 11.2, 5.8, 5.0);
+
+    // Biomass Coir-Dust Fuel Bunker & Staged Fuel Sacks beside M5 Furnace (North of M5, x = 6.8, z = 8.4)
+    {
+      const fuelBin = new THREE.Group();
+      fuelBin.position.set(6.8, 0.17, 8.4);
+      g4.add(fuelBin);
+      const binWall = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.0, 2.0), new THREE.MeshStandardMaterial({ color: 0x7A5638, roughness: 0.9 }));
+      binWall.position.y = 0.5;
+      binWall.castShadow = true;
+      fuelBin.add(binWall);
+      const fuelTop = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.25, 1.75), new THREE.MeshStandardMaterial({ color: 0x5C3317, roughness: 0.97 }));
+      fuelTop.position.y = 1.02;
+      fuelBin.add(fuelTop);
+
+      const sackMat = new THREE.MeshStandardMaterial({ color: 0xD6CFC2, roughness: 0.88 });
+      [[-2.1, -0.3], [-2.1, 0.5], [-2.8, 0.1], [2.2, 0.0]].forEach(([sx, sz]) => {
+        const s = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 0.82, 8), sackMat);
+        s.position.set(sx, 0.42, sz);
+        s.castShadow = true;
+        fuelBin.add(s);
+      });
+    }
+
+    // 2 Wheeled Chip Transfer Trolleys in the center aisle carrying golden sun-dried chips toward M5 Dryer!
     [
-      { x: 17.2, z: Z_SPLIT_3_4 + 6.6, rot: 0.12 },
-      { x: 17.2, z: Z_SPLIT_3_4 + 12.8, rot: -0.08 }
+      { x: 23.3, z: Z_SPLIT_3_4 + 6.6, rot: 0.12 },
+      { x: 23.3, z: Z_SPLIT_3_4 + 12.8, rot: -0.08 }
     ].forEach(({ x, z, rot }) => {
       const tr = new THREE.Group();
       tr.position.set(x, 0.17, z);

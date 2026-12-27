@@ -685,7 +685,7 @@ export function buildFactoryShell(scene, makeBannerTexture) {
     const radiusArch = spanZ4 / 2;             // 9.25
 
     const archFrameMat = new THREE.MeshStandardMaterial({ color: 0x64748B, metalness: 0.72, roughness: 0.28, envMapIntensity: 0.9 });
-    for (let x = 0.0; x <= 35.0; x += 4.35) {
+    for (let x = 11.0; x <= 35.2; x += 4.0) {
       const torusRib = new THREE.Mesh(new THREE.TorusGeometry(radiusArch, 0.11, 10, 32, Math.PI), archFrameMat);
       torusRib.rotation.y = Math.PI / 2;
       torusRib.scale.set(1, 0.66, 1);
@@ -693,13 +693,13 @@ export function buildFactoryShell(scene, makeBannerTexture) {
       g4.add(torusRib);
     }
 
-    // Longitudinal purlins
+    // Longitudinal purlins (covering solar drying beds x = 11..35; West bay x = -1.5..10.5 houses M5 Rotary Dryer!)
     [0.45, 1.0, Math.PI / 2, Math.PI - 1.0, Math.PI - 0.45].forEach((ang) => {
       const py = 1.55 + Math.sin(ang) * radiusArch * 0.66;
       const pz = centerZ4 + Math.cos(ang) * radiusArch;
-      const purlin = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 35.2, 6), archFrameMat);
+      const purlin = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 24.4, 6), archFrameMat);
       purlin.rotation.z = Math.PI / 2;
-      purlin.position.set(17.5, py, pz);
+      purlin.position.set(23.1, py, pz);
       g4.add(purlin);
     });
 
@@ -732,9 +732,9 @@ export function buildFactoryShell(scene, makeBannerTexture) {
     });
 
     const domeWrapper = new THREE.Group();
-    domeWrapper.position.set(17.5, 1.55, centerZ4);
+    domeWrapper.position.set(23.1, 1.55, centerZ4);
     const halfCyl = new THREE.Mesh(
-      new THREE.CylinderGeometry(radiusArch, radiusArch, 35.4, 32, 1, false, 0, Math.PI),
+      new THREE.CylinderGeometry(radiusArch, radiusArch, 24.6, 32, 1, false, 0, Math.PI),
       peDomeFilmMat
     );
     halfCyl.rotation.z = Math.PI / 2;
